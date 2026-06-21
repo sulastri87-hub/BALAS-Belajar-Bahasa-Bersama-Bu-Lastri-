@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMK Negeri 2 Tulungagung - Belajar Bahasa Bersama Bu Lastri</title>
+    <style>
+        :root {
+            --primary: #074799; 
+            --secondary: #001A6E;
+            --accent: #FFD700; 
+            --bg: #E1F5FE;
+            --white: #ffffff;
+            --text: #1e293b;
+            --success: #22c55e;
+            --danger: #ef4444;
+            
+            /* Game Variable Colors */
+            --game-dark: #1e293b;
+            --game-light: #f8fafc;
+            --bg-cyber: radial-gradient(circle, #1e1e2f 0%, #0b0b12 100%);
+            --neon-blue: #00d2ff;
+            --neon-green: #39ff14;
+            --neon-red: #ff3838;
+            --terminal-bg: #151522;
+            --text-color: #e0e0ea;
+            --bg-locked: radial-gradient(circle, #2c3e50 0%, #0f172a 100%);
+            --bg-unlocked: radial-gradient(circle, #14532d 0%, #022c22 100%);
+            --neon-accent: #f39c12;
+            --neon-correct: #2ecc71;
+            --neon-wrong: #e74c3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--secondary); color: white;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: white; padding: 2.5rem; border-radius: 15px; color: var(--text);
+            width: 90%; max-width: 420px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        input { width: 100%; padding: 12px; margin: 12px 0; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+
+        header {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white; padding: 1.8rem; text-align: center; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .school-info { font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; opacity: 0.9; font-weight: 600; }
+
+        nav { background: var(--white); display: flex; overflow-x: auto; border-bottom: 2px solid #e2e8f0; }
+        nav button {
+            flex: 1; padding: 1.2rem; border: none; background: none; font-weight: bold;
+            color: #64748b; cursor: pointer; white-space: nowrap; font-size: 1rem; transition: 0.2s;
+        }
+        nav button.active { color: var(--primary); border-bottom: 4px solid var(--primary); background: #f0f7ff; }
+
+        main { max-width: 900px; width: 100%; margin: 20px auto; padding: 0 15px 120px 15px; flex: 1; }
+        .section { display: none; background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .section.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2 { color: var(--primary); margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; font-size: 1.6rem; }
+        h3 { margin: 2rem 0 1rem 0; color: var(--secondary); font-size: 1.3rem; position: relative; padding-left: 12px; }
+        h3::before { content: ""; position: absolute; left: 0; top: 4px; height: 20px; width: 4px; background: var(--primary); border-radius: 2px; }
+        
+        p { line-height: 1.7; margin-bottom: 1.2rem; text-align: justify; }
+        ul, ol { margin-left: 1.5rem; margin-bottom: 1.2rem; line-height: 1.7; }
+        li { margin-bottom: 0.5rem; }
+
+        .card-materi { background: #f8fafc; border-left: 6px solid var(--primary); padding: 1.5rem; margin: 1.5rem 0; border-radius: 8px; }
+        
+        table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.95rem; }
+        th, td { border: 1px solid #cbd5e1; padding: 0.75rem; text-align: left; line-height: 1.5; }
+        th { background-color: #f1f5f9; color: var(--secondary); }
+
+        .quiz-container { margin: 20px 0; padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+        .quiz-container p { font-weight: 600; margin-bottom: 1rem; }
+        .option-btn {
+            display: block; width: 100%; text-align: left; padding: 14px; margin: 10px 0;
+            border: 1px solid #cbd5e1; border-radius: 8px; background: white; cursor: pointer; transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .option-btn:hover { background: #f0f7ff; border-color: var(--primary); }
+        .feedback { font-weight: bold; margin-top: 12px; display: none; padding: 8px; border-radius: 6px; font-size: 0.9rem; }
+
+        textarea { width: 100%; height: 180px; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; margin: 15px 0; resize: vertical; font-size: 1rem; }
+        
+        .status-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: var(--secondary);
+            color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.1); font-weight: 600;
+        }
+
+        .btn-submit {
+            background: #22c55e; color: white; border: none; padding: 14px 28px;
+            border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; transition: 0.2s;
+        }
+        .btn-submit:hover { background: #16a34a; }
+
+        .info-panel { background: #e0f2fe; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.95rem; border: 1px solid #bae6fd; color: #0369a1; font-weight: 500; }
+
+        /* ==================== EMBEDDED GAMES CSS ==================== */
+        /* Game 1: Fakta vs Opini Layout */
+        .game1-wrapper { background: linear-gradient(135deg, #e0f2fe 0%, #cbd0ff 100%); padding: 25px; border-radius: 16px; border: 2px solid #3b82f6; margin: 25px 0; color: var(--game-dark); }
+        .game1-box { max-width: 600px; margin: 0 auto; background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .game1-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 10px; }
+        .game1-progress { background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 15px; }
+        .game1-progress-bar { background: #3b82f6; width: 0%; height: 100%; transition: width 0.3s; }
+        .game1-statement { font-size: 1.15rem; font-weight: 600; text-align: center; min-height: 70px; display: flex; align-items: center; justify-content: center; background: #f8fafc; padding: 15px; border-radius: 8px; border-left: 5px solid #2563eb; }
+        .game1-choices { display: flex; gap: 15px; margin-top: 20px; }
+        .game1-btn { flex: 1; padding: 15px; border: none; border-radius: 10px; font-weight: bold; font-size: 1.1rem; cursor: pointer; text-transform: uppercase; transition: transform 0.1s, opacity 0.2s; }
+        .game1-btn-fakta { background-color: var(--success); color: white; }
+        .game1-btn-opini { background-color: #7c3aed; color: white; }
+        .game1-btn:active { transform: scale(0.97); }
+        .game1-feedback { text-align: center; font-weight: bold; font-size: 1.1rem; margin-top: 15px; min-height: 30px; display: none; padding: 8px; border-radius: 6px; }
+
+        /* Game 2: Detektif 5W+1H Layout */
+        .game2-wrapper { background: var(--bg-cyber); padding: 30px 15px; border-radius: 16px; margin: 25px 0; color: var(--text-color); font-family: 'Courier New', Courier, monospace; }
+        .game2-box { max-width: 650px; margin: 0 auto; background: var(--terminal-bg); border: 2px solid var(--neon-blue); border-radius: 12px; padding: 25px; box-shadow: 0 0 20px rgba(0, 210, 255, 0.2); }
+        .game2-terminal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334; padding-bottom: 10px; margin-bottom: 15px; }
+        .game2-radar { display: flex; align-items: center; gap: 10px; font-weight: bold; color: var(--neon-blue); font-size: 0.95rem; }
+        .game2-radar-dot { width: 10px; height: 10px; background-color: var(--neon-blue); border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+        .game2-headline-card { background: rgba(255,255,255,0.03); border-left: 4px solid var(--neon-blue); padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+        .game2-clue-question { color: var(--accent); font-weight: bold; margin-bottom: 10px; font-size: 1rem; }
+        .game2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .game2-card { background: #222538; border: 1px solid #445; color: white; padding: 12px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 0.9rem; font-family: inherit; transition: 0.2s; }
+        .game2-card:hover { border-color: var(--neon-blue); background: #2a2e47; }
+        .game2-feedback { margin-top: 15px; padding: 10px; border-radius: 4px; text-align: center; font-weight: bold; display: none; }
+
+        /* Game 3: Escape Room Layout */
+        .game3-wrapper { background: var(--bg-locked); padding: 30px 15px; border-radius: 16px; margin: 25px 0; color: white; transition: background 0.5s; }
+        .game3-box { max-width: 600px; margin: 0 auto; background: #1e293b; border: 2px solid #334155; border-radius: 12px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .game3-room-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #475569; padding-bottom: 10px; }
+        .game3-narrative { background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--neon-accent); font-style: italic; line-height: 1.6; font-size: 0.95rem; }
+        .game3-options { display: flex; flex-direction: column; gap: 10px; }
+        .game3-btn { background: #334155; color: white; border: 1px solid #475569; padding: 14px; text-align: left; border-radius: 8px; cursor: pointer; font-size: 0.95rem; transition: 0.2s; }
+        .game3-btn:hover { background: #475569; border-color: var(--neon-accent); }
+        .game3-feedback { margin-top: 15px; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2 style="border:none; margin-bottom:5px; color: var(--primary)">Selamat Datang</h2>
+            <p class="school-info" style="color:#64748b">SMK Negeri 2 Tulungagung</p>
+            <p style="margin-bottom:20px; font-size: 0.95rem; color: #475569;">Aplikasi Pembelajaran Mandiri Bahasa Indonesia</p>
+            <input type="text" id="student-name" placeholder="Nama Lengkap Siswa" required>
+            <input type="text" id="student-class" placeholder="Kelas (Contoh: XI-TKR-1)" required>
+            <button class="btn-submit" style="width:100%" onclick="startApp()">Masuk & Mulai Belajar</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="school-info">SMK Negeri 2 Tulungagung</div>
+        <h1>Belajar Bahasa Bersama Bu Lastri</h1>
+    </header>
+
+    <nav>
+        <button onclick="showSection('beranda')" id="nav-beranda" class="active">Beranda</button>
+        <button onclick="showSection('bab1')" id="nav-bab1">Bab 1</button>
+        <button onclick="showSection('bab2')" id="nav-bab2">Bab 2</button>
+        <button onclick="showSection('bab3')" id="nav-bab3">Bab 3</button>
+        <button onclick="showSection('rekap')" id="nav-rekap" style="background:#fef3c7; color: #b45309;">Kirim Hasil</button>
+    </nav>
+
+    <main>
+        <div id="beranda" class="section active">
+            <h2>Selamat Datang, <span id="display-name" style="color: var(--primary-dark)">Siswa</span>! 👋</h2>
+            
+            <p>Senang sekali bisa mendampingi kalian belajar dalam modul digital Bahasa Indonesia Kelas XI ini. Di sini, kita akan mengeksplorasi materi esensial secara mendalam, melatih ketajaman berpikir lewat soal-soal HOTS, serta menyelesaikan tugas kreatif.</p>
+            <div class="card-materi">
+                <strong>Alur Pembelajaran yang Harus Kamu Selesaikan:</strong>
+                <ol style="margin-top: 8px;">
+                    <li>Membaca dan memahami <strong>Materi Lengkap</strong> secara detail pada setiap Bab.</li>
+                    <li>Mengecek pemahaman konsep lewat **Simulasi Game Interaktif** di setiap bab.</li>
+                    <li>Mengerjakan <strong>25 Soal Latihan HOTS</strong> interaktif per bab sampai tuntas.</li>
+                    <li>Menyelesaikan <strong>Tugas Mandiri/Proyek</strong> langsung di kolom yang disediakan.</li>
+                    <li>Mengirim laporan akumulasi nilai serta tugas ke WhatsApp Bu Lastri melalui menu <strong>"Kirim Hasil"</strong>.</li>
+                </ol>
+            </div>
+            <p>Tetap semangat, utamakan kejujuran, dan selamat mengasah kompetensi berbahasa demi masa depan cemerlang di dunia industri!</p>
+        </div>
+
+        <div id="bab1" class="section">
+            <h2>Bab 1: Mengenalkan & Mempromosikan Produk Pangan Lokal Indonesia</h2>
+            <div class="info-panel">Fokus Kompetensi: Membaca Kritis Teks Argumentasi, Membedakan Fakta/Opini, Menulis Teks Argumentasi & Poster Persuasi.</div>
+            
+            <h3>📚 Materi Pembelajaran Detail</h3>
+            <p><strong>1. Struktur Konseptual Teks Argumentasi</strong><br>
+            Teks argumentasi adalah genre tulisan ilmiah-populer yang bertujuan memengaruhi keyakinan pembaca melalui paparan alasan yang rasional, logis, dan berbasis bukti empiris. Struktur pembangunnya meliputi:</p>
+            <ul>
+                <li><strong>Pendahuluan (Tesis):</strong> Bagian penentu yang memuat latar belakang masalah, urgensi topik, dan pernyataan posisi (sudut pandang) tegas penulis terhadap isu kedaulatan pangan nasional.</li>
+                <li><strong>Tubuh Argumen (Sebab-Akibat/Generalisasi):</strong> Jantung dari teks argumentasi. Berisi analisis kritis, data statistik dari lembaga kredibel (seperti Kementan atau BPS), infografis, dan teori pendukung untuk mematahkan argumen tandingan.</li>
+                <li><strong>Simpulan/Penegasan Ulang:</strong> Sintesis akhir yang merangkum poin-poin utama tubuh argumen sekaligus memberikan rekomendasi aksi nyata/solusi taktis jangka panjang.</li>
+            </ul>
+
+            <p><strong>2. Distingsi Kalimat Fakta dan Opini</strong><br>
+            Kemampuan membaca kritis menuntut ketelitian dalam memisahkan kebenaran absolut (fakta) dari penilaian subjektif (opini) dalam teks promosi pangan lokal.</p>
+            <table>
+                <tr>
+                    <th>Indikator Evaluasi</th>
+                    <th>Kalimat Fakta (Objektif)</th>
+                    <th>Kalimat Opini (Subjektif)</th>
+                </tr>
+                <tr>
+                    <td><strong>Verifikasi data</strong></td>
+                    <td>Dapat dibuktikan secara empiris/ilmiah melalui angka, lokasi, atau dokumen sejarah nyata.</td>
+                    <td>Bergantung pada persepsi, perasaan, prediksi, atau keyakinan personal individu.</td>
+                </tr>
+                <tr>
+                    <td><strong>Ciri Kebahasaan</strong></td>
+                    <td>Bebas dari bias kata sifat; menggunakan data kuantitatif atau fakta aktual.</td>
+                    <td>Sering menggunakan kata modalitas/sifat: *sebaiknya, mungkin, sangat, dinilai, luar biasa*.</td>
+                </tr>
+            </table>
+
+            <p><strong>3. Media Persuasi Pangan Lokal (Poster)</strong><br>
+            Mempromosikan komoditas lokal non-beras (seperti porang, ubi cilembu, sorgum, talas) memerlukan konversi teks argumentatif ke dalam bahasa visual poster. Aturan utamanya meliputi: *Headline* harus memikat, kalimat persuasif harus singkat-padat, dan elemen visual harus dominan menggunakan gradasi warna alami untuk membangun psikologi ketertarikan konsumen.</p>
+
+            <h3>🎮 Mini Game: Kuis Nalar Kritis (Fakta vs Opini)</h3>
+            <div class="game1-wrapper">
+                <div class="game1-box">
+                    <div class="game1-header">
+                        <span id="g1-q-count" style="font-weight: bold; color: var(--primary);">Soal 1 / 10</span>
+                        <span id="g1-score" style="background: #e0f2fe; padding: 4px 10px; border-radius: 20px; font-weight: bold; color: #2563eb;">Skor: 0</span>
+                    </div>
+                    <div class="game1-progress">
+                        <div id="g1-progress-bar" class="game1-progress-bar"></div>
+                    </div>
+                    <div id="g1-screen">
+                        <div id="g1-statement" class="game1-statement">Memuat pertanyaan game...</div>
+                        <div class="game1-choices">
+                            <button class="game1-btn game1-btn-fakta" onclick="checkGame1Answer(true)">FAKTA</button>
+                            <button class="game1-btn game1-btn-opini" onclick="checkGame1Answer(false)">OPINI</button>
+                        </div>
+                        <div id="g1-feedback" class="game1-feedback"></div>
+                    </div>
+                    <div id="g1-result" style="display:none; text-align:center; padding:10px 0;">
+                        <h4 style="font-size:1.4rem; color:var(--primary); margin-bottom:10px;">Misi Selesai!</h4>
+                        <p style="font-size:1.1rem; font-weight:600;">Skor Akhir Anda: <span id="g1-final-score" style="color:var(--success); font-size:1.3rem;">0</span> / 100</p>
+                        <p id="g1-evaluation-text" style="font-size:0.95rem; margin:10px 0; color:#475569;"></p>
+                        <button class="btn-submit" onclick="restartGame1()" style="margin-top:10px;">Main Lagi</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3>✍️ Latihan Soal HOTS (25 Butir)</h3>
+            <div id="quiz-bab1"></div>
+
+            <h3>📝 Tugas Mandiri Bab 1</h3>
+            <div class="card-materi">
+                <strong>Instruksi Proyek Kampanye Pangan Lokal:</strong><br>
+                Tuliskan 1 paragraf teks argumentasi berbasis fakta yang meyakinkan mengenai keunggulan gizi/ekonomi salah satu produk pangan lokal pilihanmu (misal: Sagu/Talas/Sorgum) untuk menggantikan ketergantungan konsumsi beras!
+            </div>
+            <textarea id="tugas-bab1" placeholder="Tulis teks argumentasi hasil analisis pangan lokalmu di sini..."></textarea>
+        </div>
+
+        <div id="bab2" class="section">
+            <h2>Bab 2: Menyajikan Berita Inovasi yang Menghibur</h2>
+            <div class="info-panel">Fokus Kompetensi: Menemukan Informasi Aktual & Akurat, Konstruksi Struktur Berita Eksplanatif 5W+1H.</div>
+            
+            <h3>📚 Materi Pembelajaran Detail</h3>
+            <p><strong>1. Hakikat Berita Inovasi Industri</strong><br>
+            Teks berita inovasi di SMK berfokus pada penyebarluasan informasi mengenai produk kreatif, rekayasa teknologi tepat guna, sistem kerja mekanis baru, atau aplikasi digital yang diciptakan untuk mempermudah lini produksi industri. Berita masa kini dituntut dikemas secara interaktif dan menghibur (*infotainment tech*) tanpa mendistorsi akurasi data.</p>
+            
+            <p><strong>2. Pilar Akurasi dan Aktualitas</strong><br>
+            Suatu teks berita dinilai kredibel jika memenuhi dua pilar utama:</p>
+            <ul>
+                <li><strong>Aktual (Kebaruan):</strong> Mengulas peristiwa/penemuan baru yang sedang hangat terjadi atau menjadi kebutuhan mendesak di dunia usaha dan dunia industri (DUDI).</li>
+                <li><strong>Akurat (Validitas Data):</strong> Informasi disajikan apa adanya secara objektif tanpa rekayasa. Hal ini dikunci melalui kelengkapan rumus jurnalisme universal <strong>5W+1H</strong> (*What, Who, Where, When, Why, How*).</li>
+            </ul>
+
+            <p><strong>3. Analisis Struktur Piramida Terbalik</strong><br>
+            Informasi disajikan secara hierarkis berdasarkan tingkat kepentingannya:</p>
+            <ol>
+                <li><strong>Kepala Berita (Lead):</strong> Paragraf pertama yang paling krusial, wajib merangkum unsur *What, Who, Where,* dan *When* agar pembaca langsung memahami inti inovasi seketika.</li>
+                <li><strong>Tubuh Berita:</strong> Mengulas detail kronologis penemuan, latar belakang masalah (*Why*), dan cara kerja sistem/alat tersebut secara teknis-ilmiah (*How*).</li>
+                <li><strong>Ekor Berita:</strong> Informasi pelengkap seperti sejarah instansi atau struktur tim pendukung.</li>
+            </ol>
+
+            <h3>🎮 Mini Game: Detektif Kode 5W+1H Berita</h3>
+            <div class="game2-wrapper">
+                <div class="game2-box" id="game2-box">
+                    <div class="game2-terminal-header">
+                        <div class="game2-radar">
+                            <div class="game2-radar-dot"></div>
+                            <span>DETEKTIF INTEL-NEWS PRO</span>
+                        </div>
+                        <span id="g2-step-text" style="color:var(--neon-blue); font-weight:bold; font-size:0.9rem;">Kasus: 1 / 5</span>
+                    </div>
+                    
+                    <div id="g2-active-game">
+                        <div class="game2-headline-card">
+                            <div style="font-size:0.75rem; color:#889; text-transform:uppercase; margin-bottom:4px; font-weight:bold;">[Klip Berita Masuk]</div>
+                            <p id="g2-headline-text" style="color:white; font-size:1rem; font-weight:600; margin-bottom:0; line-height:1.5;">Memuat teks berita...</p>
+                        </div>
+                        
+                        <div id="g2-clue-question" class="game2-clue-question">Analisis Unsur: ...</div>
+                        <div id="g2-grid" class="game2-grid"></div>
+                        <div id="g2-feedback" class="game2-feedback"></div>
+                    </div>
+
+                    <div id="g2-victory-layout" style="display:none; text-align:center; padding:15px 0;">
+                        <span style="font-size:3rem; display:block; margin-bottom:10px;">🕵️‍♂️✨</span>
+                        <h4 style="color:var(--neon-green); font-size:1.4rem; margin-bottom:8px;">MISI INVESTIGASI CLEAR!</h4>
+                        <p style="color:#a0a0b0; font-size:0.95rem; line-height:1.6; margin-bottom:15px;">Selamat! Anda berhasil mengekstrak seluruh data berita 5W+1H dengan akurasi mutlak seorang jurnalis profesional.</p>
+                        <button class="btn-submit" style="background:var(--neon-green); color:black;" onclick="restartGame2()">Analisis Kasus Baru</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3>✍️ Latihan Soal HOTS (25 Butir)</h3>
+            <div id="quiz-bab2"></div>
+
+            <h3>📝 Tugas Mandiri Bab 2</h3>
+            <div class="card-materi">
+                <strong>Instruksi Liputan Inovasi SMK:</strong><br>
+                Amati satu karya inovasi, modifikasi alat, atau sistem kerja baru yang ada di lingkungan jurusanmu di SMK Negeri 2 Tulungagung. Susunlah teks berita singkat sepanjang 3 paragraf yang memuat unsur 5W+1H secara lengkap!
+            </div>
+            <textarea id="tugas-bab2" placeholder="Tulis teks berita inovasi jurusanmu di sini..."></textarea>
+        </div>
+
+        <div id="bab3" class="section">
+            <h2>Bab 3: Menggali Nilai Sejarah Bangsa Lewat Cerita Pendek</h2>
+            <div class="info-panel">Fokus Kompetensi: Menganalisis Struktur Intrinsik, Mengekstraksi Unsur Ekstrinsik, dan Merefleksikan Nilai Karakter Sejarah Perjuangan Bangsa.</div>
+            
+            <h3>📚 Materi Pembelajaran Detail</h3>
+            <p><strong>1. Karakteristik Cerpen Berlatar Sejarah</strong><br>
+            Cerpen sejarah adalah karya sastra naratif fiksi yang dibangun dengan fondasi fakta masa lampau (tokoh sejarah nyata, kurun waktu, peristiwa perang, atau dinamika politik riil). Pengarang memanfaatkan celah imajinasi sastra untuk menghidupkan emosi, atmosfer, dan dinamika psikologis para pelaku sejarah yang tidak tercatat dalam buku diktat formal.</p>
+
+            <p><strong>2. Anatomi Unsur Intrinsik Cerpen Sejarah</strong><br>
+            Untuk membedah kedalaman makna cerpen sejarah, kita harus menganalisis komponen dalam teks:</p>
+            <ul>
+                <li><strong>Latar (Setting) Historis:</strong> Deskripsi ruang dan waktu yang harus akurat menggambarkan zaman lampau (misal: suasana lini pertahanan gerilya, penggunaan diksi kolonial, atau latar teknologi transportasi masa lalu).</li>
+                <li><strong>Konflik Tokoh:</strong> Sering kali berupa dilema moral yang berat. Konflik batin terjadi ketika tokoh utama harus memilih antara keselamatan personal/keluarga atau kesetiaan pada garis perjuangan kemerdekaan kolektif.</li>
+                <li><strong>Gaya Bahasa/Diksi Arkais:</strong> Penggunaan kata-kata serapan era lama untuk menguatkan estetika dan keaslian latar suasana masa lampau.</li>
+            </ul>
+
+            <p><strong>3. Ekstraksi Nilai Kehidupan (Unsur Ekstrinsik)</strong><br>
+            Misi utama membaca cerpen sejarah adalah merefleksikan nilai-nilai keutamaan untuk diimplementasikan siswa SMK saat ini. Nilai-nilai tersebut meliputi: <strong>Nilai Nasionalisme</strong> (pengorbanan tanpa pamrih), <strong>Nilai Moral</strong> (kemanusiaan di tengah kejamnya konflik), and <strong>Nilai Budaya</strong> (rekaman peradaban tata krama lokal bangsa pada masa lampau).</p>
+
+            <h3>🎮 Mini Game: Escape Room (Arsip Struktur Cerpen Sejarah)</h3>
+            <div class="game3-wrapper" id="game3-wrapper">
+                <div class="game3-box" id="game3-card">
+                    <div class="game3-room-status">
+                        <span style="font-weight:bold; color:var(--neon-accent);" id="g3-stage-indicator">GERBANG 1 / 4</span>
+                        <span style="font-size:0.85rem; background:#334155; padding:3px 8px; border-radius:4px; font-weight:600;">STATUS: TERKUNCI 🔒</span>
+                    </div>
+                    
+                    <div id="g3-game-live">
+                        <div id="g3-narrative" class="game3-narrative">Memuat kutipan fragmen cerpen...</div>
+                        <p style="font-size:0.95rem; margin-bottom:12px; font-weight:600; color:#cbd5e1;">Pecahkan kode struktur untuk membuka gerbang:</p>
+                        <div id="g3-options-panel" class="game3-options"></div>
+                        <div id="g3-feedback" class="game3-feedback"></div>
+                    </div>
+
+                    <div id="g3-game-over" style="display:none; text-align:center; padding:15px 0;">
+                        <span style="font-size:3.5rem; display:block; margin-bottom:10px;">🔓🎉</span>
+                        <h4 style="color:var(--neon-correct); font-size:1.4rem; margin-bottom:10px;">BERHASIL KELUAR!</h4>
+                        <p style="color:#94a3b8; font-size:0.95rem; line-height:1.6; margin-bottom:20px;">Hebat! Analisis struktural Anda berhasil memetakan fragmen sejarah secara akurat. Semua gerbang arsip sastra telah terbuka.</p>
+                        <button class="btn-submit" style="background:var(--neon-correct); color:white;" onclick="restartGame3()">Riset Ulang Arsip</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3>✍️ Latihan Soal HOTS (25 Butir)</h3>
+            <div id="quiz-bab3"></div>
+
+            <h3>📝 Tugas Mandiri Bab 3</h3>
+            <div class="card-materi">
+                <strong>Instruksi Analisis Nilai Karakter Sastra:</strong><br>
+                Tuliskan analisis kritis mengenai relevansi nilai nasionalisme/semangat pantang menyerah dari tokoh pejuang dalam cerpen sejarah dengan pembentukan etos kerja profesional serta kedisiplinan yang kamu butuhkan saat melaksanakan PKL (Praktik Kerja Lapangan) industri!
+            </div>
+            <textarea id="tugas-bab3" placeholder="Tulis hasil refleksi nilai cerpen sejarah di sini..."></textarea>
+        </div>
+
+        <div id="rekap" class="section">
+            <h2>Kirim Laporan Hasil Belajar Mandiri</h2>
+            <div class="card-materi" style="background: #f8fafc; border-color: var(--secondary)">
+                <p><strong>Identitas Siswa:</strong> <span id="rekap-nama" style="font-weight:bold;">-</span></p>
+                <p><strong>Kelas / Kompetensi Keahlian:</strong> <span id="rekap-kelas" style="font-weight:bold;">-</span></p>
+                <p><strong>Sekolah:</strong> SMK Negeri 2 Tulungagung</p>
+                <hr style="margin:15px 0; border: 0; border-top: 1px solid #cbd5e1;">
+                <p style="font-weight: bold; margin-bottom: 5px; color: var(--primary)">Akumulasi Skor Nilai Latihan HOTS:</p>
+                <ul style="margin-left:1.2rem;">
+                    <li>Bab 1 (Pangan Lokal): <span id="skor-bab1" style="font-weight:bold; color:var(--primary);">0</span> / 25 Benar</li>
+                    <li>Bab 2 (Berita Inovasi): <span id="skor-bab2" style="font-weight:bold; color:var(--primary);">0</span> / 25 Benar</li>
+                    <li>Bab 3 (Cerpen Sejarah): <span id="skor-bab3" style="font-weight:bold; color:var(--primary);">0</span> / 25 Benar</li>
+                </ul>
+            </div>
+            <p style="color:var(--danger); font-size:0.875rem; margin-bottom:15px; font-weight: 500;">*Penting: Pastikan seluruh tugas mandiri pada Bab 1, 2, dan 3 telah diisi dengan lengkap sebelum menekan tombol kirim ke Bu Lastri.</p>
+            
+            <p style="margin-bottom: 8px; font-weight: 600;">Masukkan Nomor WhatsApp Bu Lastri (Format angka langsung tanpa 0, contoh: 812345678xx):</p>
+            <input type="number" id="teacher-phone" placeholder="812345678xx">
+            
+            <button class="btn-submit" onclick="sendToWhatsApp()" style="width:100%; background: #25D366; margin-top:15px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 1.1rem;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397 0 11.948 0c3.173.001 6.154 1.24 8.396 3.486 2.241 2.247 3.477 5.232 3.476 8.411-.003 6.557-5.338 11.903-11.893 11.903-1.999-.001-3.96-.502-5.706-1.454L0 24zm6.104-3.328l.381.226c1.617.96 3.478 1.467 5.378 1.468 5.485 0 9.947-4.482 9.95-10.003.002-2.674-1.033-5.188-2.918-7.077C17.067 3.397 14.562 2.36 11.948 2.36c-5.495 0-9.957 4.483-9.959 10.007-.001 1.916.501 3.791 1.454 5.418l.247.421-.99 3.618 3.663-.952z"/></svg>
+                Kirim Laporan Belajar Ke Bu Lastri
+            </button>
+        </div>
+    </main>
+
+    <div class="status-bar">
+        <div>Siswa: <span id="user-name">Guest</span> (<span id="user-class">-</span>)</div>
+        <div id="total-score-display">Total Benar: 0 / 75</div>
+    </div>
+
+    <script>
+        // Data Aplikasi Global
+        let userData = {
+            name: "",
+            class: "",
+            scores: { bab1: 0, bab2: 0, bab3: 0 },
+            tasks: { bab1: "", bab2: "", bab3: "" }
+        };
+
+        // Bank Soal HOTS Kelas XI (25 Soal per Bab dengan Opsi Seragam Homogen)
+        const databaseSoal = {
+            bab1: [
+                {q: "Perhatikan premis teks argumentasi: Ketergantungan pangan pada beras memperlemah ketahanan nasional nasional. Konversi lahan sawah subur di Jawa mencapai 100 ribu hektar per tahun. Solusi taktisnya adalah pengayaan pangan lokal berbasis umbi-umbian. Bagian argumen di atas disusun berdasarkan pola pengembangan...", a: ["Pola pengembangan kronologis sebab-akibat dari umum ke khusus", "Pola pengembangan kronologis akibat-sebab secara terstruktur", "Pola pengembangan generalisasi berdasarkan fakta lapangan objektif", "Pola pengembangan analogi komparatif antara dua komoditas pangan", "Pola pengembangan masalah-solusi yang berfokus pada aksi taktis"], c: 4},
+                {q: "Manakah kalimat berikut yang merupakan kalimat fakta ilmiah pendukung argumen konversi pangan?", a: ["Masyarakat pedalaman Papua dinilai sangat sejahtera dengan mengonsumsi sagu alami.", "Sagu memiliki indeks glikemik rendah, yakni berkisar pada angka 40-51, sehingga aman bagi penderita diabetes.", "Singkong diperkirakan akan menggantikan posisi beras dalam kurun waktu sepuluh tahun ke depan.", "Pemerintah seyogianya menghentikan seluruh keran impor beras mulai awal bulan depan.", "Menurut sebagian besar ahli gizi, rasa sukun goreng hampir menyerupai cita rasa roti gandum."], c: 1},
+                {q: "Ciri kebahasaan teks argumentasi yang menggunakan kata 'oleh karena itu', 'dengan demikian', dan 'akibatnya' dikelompokkan sebagai konjungsi...", a: ["Konjungsi kausalitas yang menekankan hubungan sebab terjadinya suatu fenomena", "Konjungsi korelatif yang menghubungkan dua unsur kalimat dengan derajat setara", "Konjungsi pertentangan yang membedakan dua gagasan utama di dalam paragraf", "Konjungsi antarkalimat konsekutif yang menjelaskan dampak logis pernyataan", "Konjungsi aditif yang berfungsi menambahkan informasi baru tanpa mengubah makna"], c: 3},
+                {q: "Kalimat opini dalam mosi promosi pangan berikut yang bernada rekomendasi kebijakan subjektif adalah...", a: ["Kandungan karbohidrat per 100 gram talas setara dengan 112 kalori.", "Talas harus segera ditetapkan sebagai makanan pokok wajib bagi seluruh ASN sektor pertanian.", "Produksi jagung nasional pada tahun 2025 tercatat mengalami kenaikan sebesar 4,2 persen.", "Festival pangan lokal diselenggarakan serentak di lima kota besar.", "Sebagian petani memilih menanam porang karena nilai jual ekspornya dinilai menjanjikan."], c: 1},
+                {q: "Dalam teks argumentasi, unsur pendahuluan (tesis) harus memuat...", a: ["Penyajian data grafik statistik perkembangan produksi pangan berkala", "Kesimpulan saran dari pengamat pangan nasional berdasarkan survei terbaru", "Pernyataan posisi atau sudut pandang penulis terhadap isu kedaulatan pangan", "Daftar pustaka acuan data ilmiah kedokteran mengenai kandungan gizi produk", "Hasil wawancara mendalam dengan narasumber primer di lingkungan kementerian"], c: 2},
+                {q: "Mengapa teks argumentasi tidak boleh hanya mengandalkan emosi atau retorika belaka?", a: ["Supaya teks terlihat lebih panjang dan memenuhi kriteria penilaian minimal", "Agar pembaca merasa iba dengan kondisi penulis yang sedang menyampaikan ide", "Because esensi argumentasi terletak pada pembuktian logis lewat validitas data faktual", "Agar bahasa yang digunakan terlihat puitis dan mampu menyentuh perasaan personal", "Supaya mudah diubah menjadi teks narasi cerita pendek pada kompetensi berikutnya"], c: 2},
+                {q: "Kalimat fakta manakah yang paling relevan mendukung tesis: 'Pengembangan budidaya sorgum memperkuat kemandirian ekonomi petani lahan kering'?", a: ["Sorgum rasanya sangat unik dan cocok di lidah orang urban.", "Tanaman sorgum hanya membutuhkan sepertiga jumlah air yang biasa digunakan untuk budidaya padi.", "Kita semestinya bangga menanam sorgum di lahan pekarangan kita.", "Sorgum barangkali bisa menjadi penyelamat krisis pangan dunia.", "Banyak orang berspekulasi sorgum akan viral dalam waktu dekat."], c: 1},
+                {q: "Sebuah poster persuasi pangan lokal menuliskan kalimat: 'Kenyang Tidak Harus Nasi, Sehat Pasti dengan Sagu!'. Strategi retoris yang dominan digunakan dalam poster tersebut adalah...", a: ["Penggunaan gaya bahasa hiperbola ekstrem untuk mendramatisasi kenyataan produk", "Penerapan metamorfosis istilah ilmiah asing untuk meningkatkan kelas produk", "Pemanfaatan antitesis pararel untuk mengubah mindset pemikiran pembaca secara langsung", "Pemakaian gaya bahasa personifikasi benda mati seolah bertindak seperti manusia", "Penyusunan sarkasme halus terhadap perilaku konsumsi masyarakat modern saat ini"], c: 2},
+                {q: "Perhatikan kalimat: 'Mengingat potensi singkong yang sangat melimpah, industri tepung lokal wajib disokong penuh oleh perbankan nasional.' Kata yang menunjukkan bahwa kalimat tersebut bersifat opini adalah...", a: ["Kata 'potensi' yang merujuk pada kemungkinan pengembangan di masa depan", "Kata 'melimpah' yang menggambarkan ketersediaan bahan baku dalam jumlah besar", "Frasa 'wajib disokong penuh' yang mengandung unsur keharusan subjektif penulis", "Kata 'tepung lokal' yang menjadi objek pembahasan utama dalam wacana", "Kata 'perbankan nasional' yang bertindak sebagai subjek penyedia permodalan"], c: 2},
+                {q: "Bagian penegasan ulang dalam teks argumentasi biasanya berfungsi untuk...", a: ["Memperkenalkan tokoh baru yang memiliki pengaruh besar di bidang ketahanan nasional", "Menyajikan data statistik tambahan yang baru ditemukan saat proses penelitian lapangan", "Menyimplukan isi and memperkuat kembali pernyataan tesis awal dengan bahasa berbeda", "Menolak argumen yang telah ditulis pada paragraf sebelumnya agar terjadi dialektika", "Menampilkan visualisasi poster iklan komersial dari komoditas pangan yang dibahas"], c: 2},
+                {q: "Manakah di bawah ini yang merupakan contoh argumen induktif dalam teks pangan lokal?", a: ["Menyimplukan kegagalan panen sorgum secara nasional berdasarkan pengamatan satu petak sawah", "Memaparkan data keberhasilan konsumsi jagung di Madura, NTT, dan Maluku, lalu menyimplukan jagung adalah substitusi efektif skala luas", "Memulai teks dari undang-undang ketahanan pangan lalu menurunkannya ke contoh kasus mikro", "Menulis opini tanpa data pendukung", "Menyalin seluruh isi ensiklopedia tanpa melakukan analisis"], c: 1},
+                {q: "Struktur tubuh argumen yang lemah ditandai oleh...", a: ["Penggunaan data valid yang bersumber dari lembaga resmi pemerintah", "Adanya kutipan dari hasil publikasi jurnal ilmiah internasional terindeks", "Penggunaan pernyataan asumsi pribadi tanpa disertai rujukan data yang valid", "Penyusunan analisis sebab-akibat yang runtut berdasarkan landasan teori mapan", "Penjagaan objektivitas penulisan fakta lapangan tanpa adanya intervensi opini"], c: 2},
+                {q: "Konjungsi subordinatif 'jika' dalam penulisan teks argumentasi pangan lokal berfungsi menyatakan hubungan...", a: ["Hubungan konsesif yang menyatakan kesediaan menerima kondisi tanpa syarat apapun", "Hubungan perbandingan antara dua kualitas komoditas pangan lokal yang sejenis", "Hubungan syarat atau pengandaian dampak tindakan terhadap ketahanan pangan nasional", "Hubungan penyebaban yang mengaitkan latar belakang masalah dengan kondisi faktual", "Hubungan pembatasan waktu terjadinya suatu peristiwa budidaya pertanian di daerah"], c: 2},
+                {q: "Kritik terhadap keabsahan sebuah data teks argumentasi dapat dilayangkan apabila...", a: ["Data disajikan dalam bentuk persentase matematis", "Sumber data berasal dari survei internal perorangan yang tidak jelas metodologinya", "Data mendukung pandangan umum masyarakat luas", "Data ditulis menggunakan ejaan baku bahasa Indonesia", "Data berumur kurang dari satu tahun terakhir"], c: 1},
+                {q: "Elemen paling krusial yang membedakan teks argumentasi dengan teks persuasi murni terletak pada...", a: ["Jumlah halaman teks yang dihasilkan dalam satu kali proses penulisan kreatif", "Dominasi pembuktian logis-faktual dibanding stimulasi emosional pembaca secara subjektif", "Penggunaan tanda baca seru di akhir kalimat untuk menegaskan perintah tindakan", "Ada tidaknya nama penulis di bawah judul sebagai bentuk pertanggungjawaban karya", "Media publikasi cetak atau digital yang dipilih sebagai saluran distribusi informasi"], c: 1},
+                {q: "Kalimat opini: 'Sukun adalah tanaman masa depan yang paling eksotis'. Mengapa kalimat ini tidak layak dimasukkan ke tubuh argumen teks ilmiah?", a: ["Because tanaman sukun memiliki karakteristik sulit tumbuh di daerah yang gersang", "Kata 'paling eksotis' bersifat sangat relatif, subjektif, dan tidak terukur parameter ilmiahnya", "Karena tanaman sukun dikabarkan telah mengalami kepunahan di wilayah tropis", "Sukun tidak terbukti mengandung karbohidrat kompleks yang dibutuhkan oleh tubuh manusia", "Struktur kalimatnya dinilai terlalu pendek untuk standar penulisan artikel ilmiah"], c: 1},
+                {q: "Pada sebuah poster promosi pangan lokal, warna latar belakang dominan hijau dan biru dipilih untuk memunculkan kesan visual...", a: ["Kesan ketegasan militer dan kecanggihan teknologi tinggi era industrialisasi modern", "Kesan kesegaran alami, kesehatan organik, dan kelestarian lingkungan hidup berkelanjutan", "Kesan pemberontakan kreatif, kemewahan bangsawan, dan eksklusivitas produk premium", "Kesan kecepatan pelayanan industrial, ketepatan distribusi, dan efisiensi manajemen modal", "Kesan suasana mistis, keagungan spiritual, dan ikatan tradisi masa lampau yang kental"], c: 1},
+                {q: "Kalimat mana yang mengandung fakta numerik?", a: ["Banyak anak SMK menyukai olahan pangan lokal non-beras.", "Luas perkebunan ubi jalar di wilayah itu menyusut drastis tahun ini.", "Total kapasitas produksi pabrik pengolahan porang tersebut mencapai 50 ton per hari.", "Seharusnya masyarakat memproduksi olahan pangan secara mandiri.", "Hampir seluruh warga sepakat rasa sorgum sangat lezat."], c: 2},
+                {q: "Tujuan utama penggunaan bahasa komunikatif-persuasif pada slogan poster pangan lokal adalah...", a: ["Memperumit pemahaman masyarakat awam terhadap kandungan zat gizi makro pada pangan", "Mempercepat proses konversi pemikiran pembaca agar mau bertindak sesuai ajakan gerakan", "Memenuhi syarat kompetensi regulasi dalam perlombaan desain grafis tingkat nasional", "Menghilangkan unsur seni estetik poster demi mengedepankan aspek informasi komersial", "Mengurangi biaya cetak reklame akibat penggunaan kalimat pendek yang hemat ruang"], c: 1},
+                {q: "Paragraf argumentasi yang baik harus memiliki prinsip kohesi, artinya...", a: ["Kalimat-kalimat penyusunnya saling bertolak belakang gagasannya", "Keterpaduan bentuk jalinan konjungsi dan tata bahasa antarkalimat mengikat satu ide pokok", "Setiap paragraf harus memiliki sepulan kalimat", "Isinya berupa fiksi imajinatif", "Menggunakan bahasa daerah yang kental"], c: 1},
+                {q: "Pernyataan: 'Indonesia kaya akan keanekaragaman hayati, namun pemanfaatannya belum optimal.' Dalam teks argumentasi, kalimat ini paling tepat diletakkan di bagian...", a: ["Bagian kesimpulan akhir sebagai kalimat rekomendasi penyelesaian masalah nasional", "Bagian pendahuluan atau tesis sebagai latar belakang penentuan posisi penulis", "Bagian daftar pustaka sebagai rujukan kutipan dari jurnal penelitian ilmiah terkait", "Bagian lampiran grafik untuk memperjelas visualisasi data sebaran komoditas pangan", "Bagian biodata penulis untuk menjelaskan fokus keahlian akademik di bidang sosiologi"], c: 1},
+                {q: "Langkah pertama yang wajib dilakukan sebelum menyusun teks argumentasi adalah...", a: ["Mencetak teks di percetakan komersial untuk didistribusikan secara massal ke publik", "Menentukan topik permasalahan utama dan mengumpulkan data/fakta pendukung yang kuat", "Membuat kesimpulan akhir dan merancang rekomendasi kebijakan publik jangka panjang", "Merancang layout poster digital dengan aplikasi pengolah gambar vektor terkini", "Mewawancarai menteri pertanian untuk mendapatkan data kuantitatif impor beras tahunan"], c: 1},
+                {q: "Kata istilah teknis biologi berikut yang tepat disisipkan dalam teks pangan lokal adalah...", a: ["Istilah ekonomi seperti inflasi, deflasi, dan optimalisasi omset bulanan industri", "Istilah gizi berupa karbohidrat kompleks, indeks glikemik, dan diversifikasi pangan", "Istilah mesin berupa otomatisasi, torsi mekanis, dan komponen sistem injeksi bahan bakar", "Istilah komputer berupa hardware, algoritma pemrograman, dan manajemen database server", "Istilah akuntansi berupa akun nominal, struktur neraca saldo, dan penempatan debet kredit"], c: 1},
+                {q: "Kalimat: 'Masyarakat merespons positif gerakan diversifikasi pangan.' Kalimat di atas merupakan opini karena...", a: ["Menggunakan banyak angka statistik yang bersumber dari survei berkala lembaga independen", "Kata 'merespons positif' bersifat umum dan memerlukan indikator data riil untuk pembuktiannya", "Terdapat pencantuman nama wilayah geografis kota besar yang menjadi pusat gerakan nasional", "Ditulis oleh seorang jurnalis senior yang memiliki lisensi kompetensi internasional", "Menggunakan pola kalimat pasif dengan penekanan pada objek gerakan ketahanan makanan"], c: 1},
+                {q: "Kesimpulan teks argumentasi yang baik tidak boleh...", a: ["Membuka ruang diskusi baru yang memicu perdebatan panjang di luar konteks masalah", "Berisi ringkasan argumentasi yang merangkum poin-poin utama secara singkat dan padat", "Memasukkan premis baru atau data mentah yang sama sekali belum dibahas di tubuh argumen", "Menggunakan bahasa yang persuasif untuk mengajak pembaca melakukan aksi nyata", "Menegaskan kembali tesis utama yang telah dipaparkan pada paragraf pembuka teks"], c: 2}
+            ],
+            bab2: [
+                {q: "Sebuah teks berita inovasi SMK melaporkan penemuan rekayasa filter emisi knalpot berbasis arang batok kelapa. Unsur 'Bagaimana' (How) dalam berita tersebut harus mengulas tentang...", a: ["Daftar harga jual filter di pasaran umum dan perbandingannya dengan produk buatan pabrikan", "Mekanisme kerja proses filtrasi zat kimia berbahaya oleh pori-pori arang batok kelapa", "Nama kepala sekolah yang meresmikan produk inovasi tersebut di hadapan para pejabat daerah", "Alamat lengkap bengkel tempat pembuatan produk beserta rute perjalanannya secara mendetail", "Tanggal penemuan ide orisinal oleh tim siswa sebelum masuk ke tahap riset laboratorium"], c: 1},
+                {q: "Manakah kriteria terpenting yang menentukan kelayakan nilai berita inovasi teknologi tepat guna?", a: ["Keindahan gaya bahasa metafora yang dipakai penulis dalam menggambarkan bentuk fisik alat", "Dampak solusi, keterpakaian teknologi bagi kebutuhan riil masyarakat, serta kebaruan unsur sains", "Jumlah halaman berita yang dicetak pada koran lokal maupun nasional edisi akhir pekan", "Banyaknya foto narasumber yang dipajang di sepanjang artikel penulisan berita inovasi", "Kedekatan kekerabatan antara penemu inovasi dengan jurnalis yang melakukan liputan lapangan"], c: 1},
+                {q: "Kalimat kepala berita (lead) yang memenuhi asas aktualitas dan akurasi tinggi adalah...", a: ["Sepertinya ada inovasi baru dari siswa jurusan teknik otomotif kemarin dulu.", "Siswa Jurusan Teknik Otomotif SMK Negeri 2 Tulungagung meluncurkan purwarupa motor listrik tangguh pada Senin (15/6) di aula sekolah.", "Banyak orang menduga motor listrik karya anak SMK sangat murah harganya.", "Kapan lagi kita bisa melihat motor listrik buatan anak negeri kalau tidak sekarang?", "Motor listrik diluncurkan dengan sangat meriah dan menggelegar."], c: 1},
+                {q: "Teks berita inovasi sering kali menggunakan model piramida terbalik. Artinya, informasi dikemas dengan urutan...", a: ["Dari informasi yang paling tidak penting berangsur ke informasi paling inti di bagian bawah", "Dari informasi paling penting/utama di bagian atas hingga informasi pendukung di bagian bawah", "Berdasarkan urutan abjad nama narasumber yang diwawancarai oleh tim redaksi berita", "Mengikuti alur maju mundur cerita fiksi untuk membangun ketegangan emosi para pembaca", "Menempatkan kesimpulan di tengah teks untuk memberikan kejutan informasi kepada pembaca"], c: 1},
+                {q: "Kata kerja mental yang sering muncul dalam teks berita inovasi untuk mengekspresikan sikap narasumber adalah...", a: ["Kosakata teknis perbengkelan seperti memotong, mengelas, dan merakit komponen mesin inovasi", "Kosakata ekspresi penilaian seperti menilai, mengapresiasi, dan menegaskan keunggulan produk", "Kosakata aktivitas fisik dasar seperti berjalan, berlari, dan melompat di area pengujian", "Kosakata tahapan desain produk seperti merancang, menggambar, dan mengecat bodi luar alat", "Kosakata transaksi perdagangan komersial seperti membeli, menjual, dan menukar produk massal"], c: 1},
+                {q: "Dalam memverifikasi akurasi berita inovasi, jurnalis harus melakukan konfirmasi silang (*cross-check*) kepada...", a: ["Masyarakat umum secara acak saja yang kebetulan melintas di sekitar lokasi pameran teknologi", "Narasumber ahli di bidang terkait, penemu inovasi, dan hasil uji laboratorium resmi", "Komentar netizen di media sosial yang memberikan tanggapan berupa emotikon pada unggahan video", "Buku teks pelajaran sejarah nasional untuk mencari referensi penemuan serupa di masa lalu", "Diri sendiri berdasarkan intuisi pribadi tanpa perlu mengonfirmasi data ke pihak luar manapun"], c: 1},
+                {q: "Kutipan berita: 'Aplikasi pembukuan digital ini mampu memangkas waktu pencatatan keuangan UMKM hingga 70%.' Data 70% di atas berfungsi untuk memenuhi aspek...", a: ["Aktualitas berita yang menandakan bahwa peristiwa tersebut baru saja terjadi di lingkungan sekolah", "Akurasi dan objektivitas informasi berbasis performa alat yang dapat diuji kembali kebenarannya", "Sisi hiburan teks berita untuk menarik perhatian pembaca anak muda yang menyukai gadget", "Opini subjektif jurnalis yang bertujuan menaikkan citra instansi pencipta aplikasi tersebut", "Keramahan antarmuka aplikasi saat dioperasikan menggunakan perangkat telepon pintar kelas bawah"], c: 1},
+                {q: "Unsur berita 'Who' (Siapa) tidak hanya merujuk pada manusia, tetapi dalam konteks inovasi dapat merujuk pada...", a: ["Durasi waktu pengerjaan proyek dari tahap perencanaan awal hingga produk akhir selesai dibuat", "Nama tim riset, instansi sekolah, atau jenama produk inovasi itu sendiri secara kelembagaan", "Total alokasi anggaran biaya operasional yang dihabiskan untuk membeli bahan baku pembuatan", "Lokasi geografis laboratorium tempat dilakukannya pengujian performa ketahanan produk inovasi", "Latar belakang tingkat pendidikan terakhir jurnalis yang menulis teks berita inovasi tersebut"], c: 1},
+                {q: "Sebuah berita inovasi yang menghibur (*infotainment tech*) sebaiknya menghindari penggunaan...", a: ["Istilah teknis yang tidak diberi penjelasan analogi sederhana bagi pembaca awam", "Foto produk berwarna terang yang diambil dari sudut pandang menarik di ruang pameran", "Kalimat kutipan langsung narasumber yang menggunakan bahasa sehari-hari secara natural", "Subjudul di setiap bagian penjelasan agar pembaca tidak merasa bosan membaca teks panjang", "Data angka performa hasil uji alat yang disajikan dalam bentuk diagram batang interaktif"], c: 0},
+                {q: "Ciri utama bahasa teks berita adalah objektif, yang berarti...", a: ["Menggunakan banyak kata sifat dramatis untuk memengaruhi emosi pembaca secara mendalam", "Disusun berdasarkan fakta riil tanpa dipengaruhi opini pribadi penulis atau kepentingan pihak tertentu", "Boleh direkayasa demi kebaikan nama baik instansi tempat penemuan inovasi tersebut berada", "Bahasa yang digunakan harus sangat gaul dan santai mengikuti tren percakapan media sosial", "Menggunakan gaya bahasa perumpamaan puisi untuk menggambarkan keindahan teknologi buatan siswa"], c: 1},
+                {q: "Konjungsi temporal 'kemuten', 'setelah itu', 'lalu' dalam teks berita inovasi digunakan pada bagian...", a: ["Penulisan judul utama berita untuk menarik minat baca masyarakat sejak pandangan pertama", "Kronologi proses pembuatan atau tahapan operasional kerja inovasi secara urut runtut", "Daftar biodata para penemu untuk menjelaskan riwayat prestasi akademik di sekolah masing-masing", "Penyusunan kalimat opini masyarakat mengenai tingkat kepuasan penggunaan produk inovasi industri", "Bagian penutup ucapan terima kasih kepada seluruh sponsor yang mendanai proyek riset mandiri"], c: 1},
+                {q: "Mengapa teks berita inovasi harus faktual?", a: ["Agar laku dijual dengan harga mahal kepada perusahaan multinasional yang berminat membeli hak paten", "Karena inovasi menyangkut kebenaran ilmiah dan fungsionalitas alat yang harus dipertanggungjawabkan", "Supaya pembaca merasa terhibur dengan dongeng teknologi fiksi ilmiah yang menakjubkan pembaca", "Agar tokoh penemu menjadi artis terkenal yang diundang ke berbagai acara bincang-bincang televisi", "Untuk memenuhi kuota halaman koran yang kosong akibat pembatalan pemuatan iklan komersial"], c: 1},
+                {q: "Judul berita inovasi yang paling menarik dan memenuhi kaidah jurnalistik modern adalah...", a: ["Ada Alat Baru di SMK Kita, Yuk Lihat!", "Karya Kreatif Siswa SMK: Mengubah Limbah Plastik Menjadi Bahan Bakar Minyak Berkualitas", "Mungkin Plastik Bisa Diubah Menjadi Sesuatu yang Berguna", "Daftar Nama Siswa Berprestasi Tahun Ini", "Mengapa Plastik Sangat Mengganggu Lingkungan Kita?"], c: 1},
+                {q: "Fungsi utama dari kalimat kutipan langsung (menggunakan tanda petik dua) dalam teks berita adalah...", a: ["Memperpanjang struktur paragraf berita agar terlihat lebih informatif di mata dewan redaksi", "Meningkatkan kredibilitas dan keautentikan informasi langsung dari lisan narasumber tepercaya", "Mengubah teks berita menjadi teks drama agar bisa dipentaskan pada acara kesenian sekolah", "Menunjukkan kemampuan menulis dialog interaktif yang dimiliki oleh jurnalis pembuat berita", "Menghias tampilan layout cetak agar tidak terlalu monoton dengan teks narasi deskriptif"], c: 1},
+                {q: "Perhatikan teks: 'Alat penjemur padi otomatis ini mendeteksi cuaca menggunakan sensor hujan.' Unsur berita yang dominan dijelaskan kalimat tersebut adalah...", a: ["Where yang menginformasikan lokasi geografis tempat alat penjemur padi tersebut diletakkan", "What (Apa inovasinya) & How (Bagaimana kerjanya) secara teknis mekanis yang sederhana", "Who yang menerangkan susunan nama anggota tim siswa SMK yang merancang alat otomatis tersebut", "When yang menerangkan keterangan waktu kapan alat tersebut mulai diuji coba di lahan pertanian", "Why yang mengulas latar belakang alasan mengapa harga komponen sensor hujan dinilai mahal"], c: 1},
+                {q: "Jika sebuah berita tidak memiliki aspek akurasi data, maka dampak negatif terbesarnya bagi masyarakat adalah...", a: ["Berita menjadi kurang seru dibaca karena kehilangan unsur drama dan ketegangan cerita", "Menyebarkan hoaks, menyesatkan publik, dan meruntuhkan kepercayaan terhadap dunia sains", "Aplikasi pembaca berita akan mengalami penurunan kecepatan unduh berkas teks di ponsel", "Warna cetakan koran menjadi pudar akibat ketidaksesuaian tinta printer dengan kertas buram", "Guru bahasa Indonesia akan memberikan nilai sanksi berupa pengurangan poin kedisiplinan kelas"], c: 1},
+                {q: "Bagian ekor berita biasanya memuat...", a: ["Inti permasalahan utama inovasi yang menjadi jawaban dari unsur penting 5W+1H berita", "Informasi pendukung atau tambahan yang jika dipotong tidak merusak esensi berita pokok", "Judul besar dan nama jurnalis yang melakukan peliputan langsung di tempat kejadian perkara", "Foto produk utama skala besar beserta grafik perbandingan harga komponen di pasar internasional", "Kutipan paling kontroversial dari narasumber yang memicu perdebatan di kalangan pengamat"], c: 1},
+                {q: "Kalimat yang menunjukkan inovasi yang 'menghibur' (menarik minat khalayak luas) tanpa kehilangan objektivitas adalah...", a: ["Robot penanam padi ini menari-nari dengan sangat lucu di atas lumpur.", "Dengan efisiensi tinggi, robot pemotong rumput ini dikendalikan via aplikasi Android sambil bersantai di teras rumah.", "Rasa-rasanya robot ini adalah robot terbaik di seluruh dunia sepanjang masa.", "Mungkin robot ini bisa membantu pekerjaan kita sehari-hari jika tidak rusak.", "Robot dikembangkan dengan dana yang sangat besar sekali."], c: 1},
+                {q: "Kata 'purwarupa' dalam berita inovasi memiliki makna istilah ilmiah yang berarti...", a: ["Produk akhir dalam kondisi sempurna yang sudah siap dijual massal di jaringan toko modern", "Desain sketsa kasar berupa coretan pensil di atas kertas buram sebagai dokumentasi awal ide", "Model pertama atau prototipe yang dibuat untuk kepentingan pengujian performa konsep riset", "Bahan baku mentah dari alam yang belum mengalami proses pengolahan fisik maupun kimiawi", "Alat pelindung diri standar yang wajib dikenakan mekanik saat memasuki laboratorium teknik"], c: 2},
+                {q: "Unsur 'Why' (Mengapa) dalam teks berita inovasi umumnya melatarbelakangi...", a: ["Biodata hobi dan riwayat kesenangan pribadi dari sang penemu produk inovasi teknologi", "Masalah riil di masyarakat atau industri yang memicu diciptakannya inovasi tersebut sebagai solusi", "Merk laptop dan spesifikasi teknis komputer yang digunakan jurnalis untuk mengetik berita", "Daftar menu makanan dan minuman yang dihidangkan saat rapat pembentukan proyek sekolah", "Keterangan waktu mengenai jam berapa acara seremoni peluncuran produk inovasi diselesaikan"], c: 1},
+                {q: "Penulisan tanggal and tempat (dateline) pada bagian awal teks berita bertujuan untuk...", a: ["Menghias estetika paragraf pertama agar terlihat lebih simetris susunan hurufnya", "Menegaskan aktualitas tempat dan waktu kejadian peristiwa berita secara transparan", "Menunjukkan bahwa jurnalis memiliki mobilitas tinggi dan suka melakukan perjalanan dinas", "Memenuhi syarat administrasi dalam penggunaan aplikasi edit teks berita digital terkini", "Menyembunyikan identitas asli jurnalis demi menjaga kerahasiaan narasumber internal proyek"], c: 1},
+                {q: "Ciri kalimat baku yang wajib digunakan dalam teks berita adalah...", a: ["Menggunakan kosakata gaul anak muda kekinian agar berita disukai oleh generasi z", "Mengikuti pedoman umum ejaan dan tata bahasa baku bahasa Indonesia (PUEBI/EYD)", "Banyak menyisipkan kata seru seperti 'wow' dan 'lho' untuk memancing kehebohan pembaca", "Struktur kalimatnya dibuat tidak beraturan agar pembaca tidak merasa tegang saat membaca", "Menggunakan dialek bahasa daerah setempat secara dominan di sepanjang tubuh teks berita"], c: 1},
+                {q: "Aspek interpretasi jurnalis dalam berita inovasi boleh disisipkan asalkan...", a: ["Berupa pujian berlebihan tanpa disertai dasar data pengujian performa alat yang nyata", "Berupa analisis logis kontekstual yang menjembatani data teknis agar mudah dipahami masyarakat awam", "Menjelek-jelekkan produk inovasi yang dibuat oleh sekolah saingan demi menaikkan pamor sendiri", "Mengubah fakta hasil pengujian alat agar terkesan produk tersebut tidak memiliki kekurangan", "Ditulis dalam bentuk puisi naratif dengan rima akhir yang teratur di setiap bait paragraf"], c: 1},
+                {q: "Sebuah berita inovasi dikatakan tidak aktual jika...", a: ["Membahas teknologi rekayasa mesin yang baru ditemukan kemarin sore di bengkel jurusan sekolah", "Mengulas kembali penemuan mesin ketik manual abad ke-19 tanpa ada sudut pandang inovasi baru", "Ditulis oleh siswa magang yang belum memiliki sertifikat kompetensi jurnalistik tingkat dasar", "Dimuat di media cetak lokal yang area distribusinya terbatas pada satu wilayah kabupaten saja", "Memiliki banyak gambar infografis berwarna yang menjelaskan skema rangkaian kelistrikan alat"], c: 1},
+                {q: "Unsur teks berita inovasi yang baik harus mampu menginspirasi pembaca untuk...", a: ["Membeli produk impor sebanyak-banyaknya guna mendukung stabilitas perdagangan luar negeri", "Berpikir kreatif, adaptif, dan terdorong melakukan inovasi serupa di bidang keahliannya", "Berhenti belajar karena menganggap seluruh alat teknologi modern sudah berhasil ditemukan orang", "Mencari kesalahan teknis penulisan jurnalis untuk dilaporkan ke dewan pers nasional", "Membuat akun media sosial baru demi memopulerkan diri sebagai pengamat teknologi digital"], c: 1}
+            ],
+            bab3: [
+                {q: "Sebuah cerpen berlatar peristiwa pemberontakan sekutu di Surabaya tahun 1945. Tokoh utama adalah seorang pemuda montir yang memperbaiki radio pemancar pejuang. Unsur sejarah dalam cerpen tersebut berfungsi sebagai...", a: ["Penghias teks semata agar terlihat keren dan memiliki nilai estetika sastra yang tinggi", "Seni dokumentasi visual untuk melengkapi ilustrasi gambar pada lembar halaman buku cetak", "Latar konstruksi sosial-politik yang menggerakkan konflik dan watak perjuangan tokoh", "Pengganti buku teks pelajaran sejarah resmi yang wajib dihafal oleh seluruh siswa menjelang ujian", "Media promosi pariwisata kota Surabaya untuk menarik kunjungan wisatawan domestik maupun asing"], c: 2},
+                {q: "Manakah yang dikategorikan sebagai unsur ekstrinsik dari sebuah cerita pendek bertema sejarah?", a: ["Alur maju mundur yang digunakan pengarang dalam menyusun rangkaian peristiwa naratif", "Kondisi sosial, ideologi, dan latar belakang kehidupan pengarang saat menulis cerita", "Gaya bahasa personifikasi pada paragraf kedua yang menggambarkan kondisi alam medan perang", "Konflik batin antara tokoh utama dengan ayahnya mengenai pilihan hidup di masa depan", "Watak antagonis dari sersan tentara kolonial yang digambarkan kejam tanpa perikemanusiaan"], c: 1},
+                {q: "Kutipan cerpen: 'Di bawah temaram lampu minyak, sersan itu menatap laras senapan Murata-nya. Bau mesiu berbaur dengan anyir darah rekannya yang gugur di parit pertahanan.' Nilai yang dominan menonjol dalam kutipan tersebut adalah...", a: ["Nilai estetika interior ruangan yang menggambarkan detail penataan perabotan masa lampau", "Nilai religius tingkat tinggi yang berfokus pada kepasrahan diri makhluk kepada sang pencipta", "Nilai kemanusiaan tragis dalam atmosfer perang yang memperlihatkan penderitaan fisik tokoh", "Nilai ekonomi perdagangan senjata api ilegal di pasar gelap pada masa pendudukan militer asing", "Nilai edukasi teknologi militer kuno mengenai cara perawatan komponen mekanis senapan laras panjang"], c: 2},
+                {q: "Mengapa analisis karakter tokoh dalam cerpen sejarah harus memperhatikan aspek kontekstual zaman kuno?", a: ["Agar kita bisa meniru cara berpakaian mereka secara persis dalam kehidupan sehari-hari saat ini", "Sebab nilai moral, pola pikir, dan tindakan tokoh dipengaruhi oleh tekanan situasi sosial-politik era sejarah tersebut", "Supaya cerita terkesan kuno, berdebu, dan memiliki daya tarik bagi kolektor barang antik purbakala", "Karena tokoh sejarah dianggap tidak memiliki perasaan emosional layaknya manusia modern saat ini", "Untuk mempermudah proses pembuatan film pendek bergenre dokumenter sejarah oleh rumah produksi"], c: 1},
+                {q: "Alur maju-mundur (flashback) sering digunakan dalam cerpen sejarah dengan tujuan untuk...", a: ["Membingungkan pembaca yang kurang fokus agar mereka membaca ulang teks dari lembar awal", "Menghubungkan trauma atau peristiwa penting masa lalu tokoh dengan tindakan logisnya di masa kini", "Memperpendek jumlah halaman cerpen agar hemat biaya produksi pencetakan buku antologi sastra", "Menghilangkan unsur intrinsik latar tempat agar fokus pembaca tertuju pada dialog antartokoh", "Memenuhi gaya penulisan sastra modern yang mengharuskan penggunaan plot non-linier acak"], c: 1},
+                {q: "Nilai nasionalisme dalam cerpen perjuangan dapat diekstraksi oleh siswa SMK dalam kehidupan modern berupa...", a: ["Ikut serta dalam peperangan fisik mengangkat senjata melawan negara tetangga secara langsung", "Memiliki etos kerja tinggi, disiplin, jujur, dan berinovasi demi kemajuan industri bangsa", "Membenci seluruh produk buatan luar negeri secara ekstrem tanpa mau mempelajari keunggulannya", "Berhenti sekolah dan berdemo di jalanan setiap kali terjadi dinamika politik di tingkat pusat", "Menghafal nama seluruh pahlawan nasional tanpa diiringi tindakan nyata dalam mengisi kemerdekaan"], c: 1},
+                {q: "Sudut pandang orang pertama ('Akuan') dalam cerpen sejarah memberikan keuntungan estetika berupa...", a: ["Pengarang tahu segalanya tentang isi hati dan rahasia terdalam dari semua tokoh pembantu", "Pembaca merasakan kedekatan emosional dan pengalaman psikologis yang intim seolah mengalami sendiri peristiwa sejarah tersebut", "Cerita menjadi lebih objektif seperti laporan berita kriminal yang dimuat di koran harian pagi", "Tidak perlu menentukan latar tempat cerita secara detail karena fokus pada narasi batin tokoh", "Tokoh utama dijamin tidak bisa mengalami kematian di akhir cerita demi menjaga keutuhan plot"], c: 1},
+                {q: "Bukti autentik teks yang menunjukkan latar waktu era pendudukan Jepang dalam cerpen adalah penggunaan kata...", a: ["Penggunaan kata serapan kolonial Belanda seperti VOC, Gubernur Jenderal, dan Kompeni", "Penggunaan istilah militerisasi Jepang seperti Heiho, Romusha, dan Kempeitai", "Penggunaan kosakata seputar kemerdekaan seperti Proklamasi, KNIP, dan Tentara Sekutu", "Penggunaan istilah politik modern seperti Reformasi, Demonstrasi, dan Mahkamah Konstitusi", "Penggunaan gelar feodalisme daerah seperti Sultan, Upeti, dan Wilayah Kekuasaan Kerajaan"], c: 1},
+                {q: "Dilema moral yang dihadapi tokoh dalam cerpen sejarah sering kali mencerminkan...", a: ["Ketidakmampuan pengarang dalam menyusun plot cerita yang logis dan memenuhi standar sastra", "Pilihan sulit antara menyelamatkan diri sendiri atau setia pada sumpah perjuangan bangsa", "Kurangnya anggaran operasional perang yang dimiliki oleh pasukan gerilya di dalam hutan lebat", "Cara memasak makanan tradisional masa lalu yang membutuhkan waktu lama dengan kayu bakar", "Perbedaan pendapat antaranggota pasukan mengenai efektivitas merk senjata yang digunakan"], c: 1},
+                {q: "Nilai budaya dalam cerpen berlatar sejarah kerajaan Nusantara dapat dianalisis melalui...", a: ["Jenis mesin industrialisasi modern yang digunakan tokoh untuk memproduksi pakaian perang", "Sistem pelapisan sosial (kasta), tata krama berbahasa, ritual adat, dan sistem kepercayaan tokoh", "Harga tiket masuk pintu gerbang utama istana kerajaan jika dihitung dengan mata uang masa kini", "Luas wilayah kekuasaan geografis kerajaan dalam satuan kilometer persegi menurut peta modern", "Daftar menu makanan modern di kantin istana yang dikonsumsi oleh para prajurit tingkat rendah"], c: 1},
+                {q: "Konflik utama dalam cerpen sejarah biasanya dipicu oleh...", a: ["Kesalahan teknis penulisan ejaan tanda baca oleh pengarang pada lembar naskah asli cerpen", "Benturan kepentingan antara pihak penindas/penjajah dengan keinginan merdeka dari tokoh tertindas", "Tokoh utama kehilangan dompet saat melakukan transaksi perdagangan barang kebutuhan pokok di pasar", "Cuaca buruk berupa hujan badai disertai petir yang berlangsung semalaman di wilayah perbatasan", "Perbedaan hobi kesenangan olahraga antarfigur figuran yang tidak memengaruhi jalan cerita utama"], c: 1},
+                {q: "Gaya bahasa (majas) arkais sering digunakan dalam cerpen sejarah. Fungsi majas arkais tersebut adalah...", a: ["Membuat cerita pendek menjadi sulit dipahami oleh siswa SMK yang terbiasa dengan bahasa gaul", "Membangun atmosfer dan estetika latar waktu masa lampau agar terasa lebih hidup dan autentik", "Mempercepat alur cerita menuju klimaks penyelesaian masalah utama antar-tokoh sentral", "Menghilangkan peran tokoh antagonis agar jalan cerita berfokus pada kedamaian hidup masyarakat", "Menghemat penggunaan kertas cetak melalui pemilihan kosakata kuno yang bermakna padat luas"], c: 1},
+                {q: "Pesan amanat yang ingin disampaikan pengarang melalui cerpen sejarah umumnya bersifat...", a: ["Instruksi taktis strategi militer tentang tata cara melakukan perang gerilya di medan berbukit", "Refleksi filosofis tentang kehidupan, keadilan, kemerdekaan, dan harga diri sebuah bangsa", "Daftar kronologi angka tahun peristiwa secara detail yang harus dihafalkan di luar kepala", "Anjuran komersial untuk membeli buku sejarah karangan dirinya yang dijual di toko buku terdekat", "Kritik destruktif terhadap sistem kurikulum pendidikan sekolah modern yang dinilai melelahkan"], c: 1},
+                {q: "Karakteristik utama cerpen yang membedakannya dengan novel sejarah adalah...", a: ["Cerpen memiliki konflik tunggal yang padat, fokus, dan selesai dibaca dalam sekali duduk", "Cerpen tidak diwajibkan memiliki latar tempat kejadian peristiwa yang jelas dan terukur geografisnya", "Novel sejarah tidak diperbolehkan menggunakan tokoh imajiner hasil rekaan pemikiran sastrawan", "Cerpen ditulis secara kolaboratif oleh lebih dari lima orang pengarang yang berbeda latar belakang", "Novel sejarah tidak memiliki amanat moral yang dapat dipetik manfaatnya oleh pembaca umum"], c: 0},
+                {q: "Tahap komplikasi dalam struktur plot cerpen sejarah ditandai oleh...", a: ["Pengenalan nama lengkap, silsilah keluarga, dan asal-usul status sosial tokoh utama cerita", "Mulai muncul dan berkembangnya masalah atau ketegangan yang dihadapi tokoh akibat situasi sejarah", "Penyelesaian seluruh masalah secara damai melalui perundingan diplomatik antarkedua belah pihak", "Penulisan daftar pustaka sejarah yang menjadi sumber inspirasi utama penulisan naskah sastra", "Kematian seluruh tokoh figuran akibat bencana alam yang melanda wilayah pusat pertahanan"], c: 1},
+                {q: "Analisis nilai religius dalam cerpen sejarah dapat dilihat dari...", a: ["Jumlah tempat ibadah fisik yang dibangun secara gotong royong di sepanjang latar tempat cerita", "Kepasrahan doa, keteguhan iman tokoh di tengah cobaan berat kemanusiaan, dan keyakinan pada keadilan Tuhan", "Merk kitab suci yang dibawa oleh tokoh kemana pun ia pergi melaksanakan tugas patroli militer", "Pakaian ibadah yang harganya mahal milik tokoh bangsawan istana yang taat menjalankan ritual", "Daftar hari libur keagamaan yang berlaku di wilayah kerajaan tersebut berdasarkan kalender kuno"], c: 1},
+                {q: "Tokoh 'Pragmatis' dalam cerpen sejarah biasanya digambarkan sebagai orang yang...", a: ["Setia sampai mati pada garis perjuangan kemerdekaan tanpa mengharapkan imbalan materi materi", "Memilih memihak penjajah demi keamanan posisi ekonomi dan keselamatan dirinya sendiri", "Tidak ikut campur dalam urusan politik dan memilih mengisolasi diri di dalam hutan belantara", "Memiliki kekuatan supranatural berupa kekebalan tubuh untuk memenangkan setiap pertempuran fisik", "Suka menulis puisi perjuangan di koran harian lokal untuk mengobarkan semangat perlawanan rakyat"], c: 1},
+                {q: "Latar tempat berupa 'Bunker Pertahanan' dalam cerpen sejarah memunculkan penjiwaan atmosfer...", a: ["Keceriaan, kebahagiaan mendalam, dan kebebasan berekspresi tanpa batasan norma sosial", "Mencekam, claustrophobic, penuh kecemasan, dan kesiapsiagaan taktis menghadapi serangan musuh", "Kemewahan gaya hidup para bangsawan istana yang gemar mengadakan pesta dansa akhir pekan", "Ketenangan batin, kedamaian spiritual, dan kesunyian seorang pertapa yang sedang bertafakur", "Suasana hiruk-pikuk transaksi perdagangan modern di pusat perbelanjaan barang elektronik mewah"], c: 1},
+                {q: "Mengapa teks cerpen sejarah dikategorikan sebagai teks naratif-imajinatif meskipun berbasis peristiwa riil?", a: ["Keana seluruh tokoh yang terlibat diwajibkan merupakan hantu masa lalu yang menuntut balas endem", "Sebab pengarang merekonstruksi peristiwa masa lalu menggunakan bumbu dialog, dramatisasi plot, dan emosi rekaan sastra", "Karena fakta sejarah di dalamnya diperbolehkan untuk diubah sesuka hati tanpa batas keilmuan", "Sebab tidak ada pencantuman data angka tahun atau nama tempat riil di sepanjang lembar cerita", "Agar teks sastra tersebut bisa dibaca dan dipahami dengan mudah oleh anak usia balita"], c: 1},
+                {q: "Nilai sosial dalam cerpen sejarah ditunjukkan melalui adegan...", a: ["Tokoh utama menghitung jumlah uang simpanannya sendirian di dalam kamar terkunci rapat", "Gotong royong warga kampung menyembunyikan logistik makanan untuk para pejuang gerilya", "Sersan musuh membersihkan senjatanya dengan kain sutra di dalam barak militer yang sunyi", "Burung-burung terbang bebas di atas langit yang memayungi medan pertempuran sengit kedua pihak", "Tokoh utama tertidur pulas di bawah pohon rindang karena kelelahan setelah berjalan seharian"], c: 1},
+                {q: "Bagian resolusi dalam struktur cerpen sejarah memuat tentang...", a: ["Puncak ketegangan pertempuran fisik yang melibatkan penggunaan senjata berat antarkedua kubu", "Titik peleraian atau kejelasan nasib akhir tokoh setelah konflik mereda secara berangsur-angsur", "Daftar biodata lengkap penulis cerpen beserta riwayat penghargaan sastra yang pernah diraihnya", "Alasan rasional pengarang memilih tema sejarah nasional dibanding tema romansa percintaan remaja", "Aksi protes tertulis dari pembaca terhadap akhir cerita yang dinilai tidak sesuai ekspektasi umum"], c: 1},
+                {q: "Sikap kritis dalam membaca cerpen sejarah diperlukan agar pembaca mampu...", a: ["Menghafal seluruh dialog tokoh kata per kata untuk dipraktikkan saat ujian lisan di depan kelas", "Memisahkan antara fakta sejarah murni dengan fiksi imajinatif ciptaan pengarang secara objektif", "Menyalahkan tindakan pengarang jika akhir cerita cerpen tersebut bertema kesedihan mendalam", "Mengubah alur cerita sesuai kemauan sendiri menggunakan aplikasi kecerdasan buatan masa kini", "Membuat cerita pendek tandingan yang jumlah halamannya jauh lebih panjang dibanding teks asli"], c: 1},
+                {q: "Gaya bahasa ironi dalam cerpen sejarah sering digunakan untuk menggambarkan...", a: ["Keindahan pemandangan alam Indonesia yang membentang luas dari sabang sampai merauke", "Ketimpangan nasib antara kemewahan hidup penjajah di atas penderitaan kelaparan rakyat pribumi", "Kemenangan mutlak para pejuang dalam waktu singkat tanpa adanya korban jiwa di pihak gerilya", "Persahabatan sejati antar-tentara sekutu yang berasal dari latar belakang kebudayaan berbeda-beda", "Tata cara pembuatan senjata tradisional keris yang membutuhkan ritual mistis pada malam tertentu"], c: 1},
+                {q: "Amanat cerpen: 'Jangan pernah melupakan akar sejarah bumi pertiwi'. Arti dari amanat ini bagi seorang siswa SMK adalah...", a: ["Wajib mengoleksi barang-barang antik kuno sisa peninggalan masa penjajahan di rumah pribadi", "Menjadikan nilai perjuangan masa lalu sebagai fondasi karakter, integritas, dan semangat membangun bangsa melalui keahlian profesi", "Selalu mengenakan pakaian adat daerah saat melaksanakan praktik kerja di bengkel kompetensi keahlian", "Menolak mempelajari perkembangan teknologi modern yang berasal dari negara-negara luar negeri", "Bercita-cita menjadi sejarawan murni dan meninggalkan kompetensi keahlian bidang teknik yang ditekuni"], c: 1},
+                {q: "Unsur esensial yang membuat sebuah cerpen sejarah tetap menarik dibaca oleh generasi z saat ini adalah...", a: ["Ceritanya diganti secara total menjadi dunia fantasi sihir yang dipenuhi makhluk supranatural mitologi", "Relevansi konflik emosional tokoh, nilai kemanusiaan universal, dan pengemasan plot yang dinamis", "Menghilangkan seluruh latar belakang perang masa lalu agar cerita fokus pada dialog santai remaja", "Menggunakan kosakata bahasa gaul asing tanpa mematuhi aturan tata bahasa Indonesia yang baik", "Membuat akhir cerita menggantung tanpa adanya pesan makna atau solusi keutamaan moral kehidupan"], c: 1}
+            ]
+        };
+
+        // ==================== DATA MINI GAME 1 ====================
+        const game1Questions = [
+            { text: "Sagu memiliki indeks glikemik yang rendah dan aman dikonsumsi penderita diabetes.", isFact: true },
+            { text: "Sukun goreng buatan industri lokal rasanya jauh lebih enak dibanding roti gandum impor.", isFact: false },
+            { text: "Berdasarkan data BPS tahun 2023, konversi lahan pertanian produktif mencapai 100 ribu hektar.", isFact: true },
+            { text: "Pemerintah sebaiknya melarang masyarakat mengonsumsi beras agar pangan lokal kita maju.", isFact: false },
+            { text: "Komoditas porang merupakan tanaman paling eksotis dan menguntungkan di dunia saat ini.", isFact: false },
+            { text: "Kandungan karbohidrat per 100 gram talas tercatat setara dengan 112 kalori.", isFact: true },
+            { text: "Masyarakat perkotaan barangkali akan kelaparan jika pasokan beras impor dihentikan total.", isFact: false },
+            { text: "Tanaman sorgum mampu tumbuh optimal dengan sepertiga jumlah air kebutuhan budidaya padi.", isFact: true },
+            { text: "Diversifikasi pangan dinilai sebagai satu-satunya jalan keluar menghadapi krisis pangan global.", isFact: false },
+            { text: "Kabupaten Merauke mengalokasikan 10.000 hektar lahan untuk pengembangan lumbung pangan lokal.", isFact: true }
+        ];
+        let g1CurrentIndex = 0;
+        let g1Score = 0;
+
+        // ==================== DATA MINI GAME 2 ====================
+        const game2Cases = [
+            {
+                headline: "Siswa Jurusan Otomotif SMK Negeri 2 Tulungagung sukses meluncurkan purwarupa mesin pengolah sampah plastik menjadi bahan bakar bio-diesel pada Senin (15/6) kemarin di bengkel utama sekolah.",
+                clue: "Siapakah aktor utama dalam berita inovasi teknologi di atas? (WHO)",
+                options: ["Siswa Jurusan Otomotif SMKN 2 Tulungagung", "Senin (15/6) kemarin", "Di bengkel utama sekolah", "Mesin pengolah sampah plastik"],
+                correct: 0
+            },
+            {
+                headline: "Siswa Jurusan Otomotif SMK Negeri 2 Tulungagung sukses meluncurkan purwarupa mesin pengolah sampah plastik menjadi bahan bakar bio-diesel pada Senin (15/6) kemarin di bengkel utama sekolah.",
+                clue: "Objek/produk teknologi apa yang diluncurkan dalam berita tersebut? (WHAT)",
+                options: ["Bahan bakar minyak bumi murni", "Purwarupa mesin pengolah sampah plastik", "Alat perkakas otomotif industri", "Gedung bengkel perakitan baru"],
+                correct: 1
+            },
+            {
+                headline: "Aplikasi 'E-Kasir UMKM' ciptaan siswa rekayasa perangkat lunak berhasil memangkas waktu pembukuan manual hingga 70% setelah diuji coba pada 50 toko kelontong di sekitar area kabupaten.",
+                clue: "Mengapa atau bagaimana dampak efisiensi dari penemuan aplikasi tersebut? (WHY/HOW)",
+                options: ["Aplikasi dijual dengan harga yang sangat mahal", "Berhasil memangkas waktu pembukuan hingga 70%", "Toko kelontong terpaksa ditutup sementara", "Siswa mendapatkan hadiah liburan ke luar kota"],
+                correct: 1
+            },
+            {
+                headline: "Tim Elektronika SMK mendemonstrasikan cara kerja robot penanam padi otomatis di lahan pertanian Desa Karangrejo guna mempercepat masa tanam kuartal kedua.",
+                clue: "Di manakah lokasi demonstrasi teknologi tepat guna tersebut dilaksanakan? (WHERE)",
+                options: ["Di ruang kelas teori sekolah", "Di lahan pertanian Desa Karangrejo", "Di laboratorium komputer pusat", "Di kantor dinas pendidikan provinsi"],
+                correct: 1
+            },
+            {
+                headline: "Guna mengantisipasi polusi udara kota, ujicoba emisi knalpot hidrogen ramah lingkungan dijadwalkan serentak besok pagi mulai pukul 08.00 WIB.",
+                clue: "Kapan parameter waktu pelaksanaan ujicoba emisi tersebut? (WHEN)",
+                options: ["Bulan depan setelah ujian semester", "Besok pagi mulai pukul 08.00 WIB", "Tahun lalu saat pameran industri", "Seminggu yang lalu di alun-alun"],
+                correct: 1
+            }
+        ];
+        let g2CurrentStep = 0;
+
+        // ==================== DATA MINI GAME 3 ====================
+        const game3Stages = [
+            {
+                text: "\"Di bawah temaram lampu minyak, sersan itu menatap laras senapan Murata-nya. Bau mesiu berbaur dengan anyir darah rekannya yang gugur di parit pertahanan.\" Fragmen ini termasuk ke dalam struktur bagian...",
+                options: ["Orientasi (Pengenalan latar suasana/tokoh)", "Komplikasi (Puncak konflik pertempuran)", "Resolusi (Peleraian ketegangan cerita)", "Koda (Amanat/pesan moral pengarang)"],
+                correct: 0
+            },
+            {
+                text: "\"Pemuda montir itu mengepalkan tangan mendengar pemancar radio pejuang disegel. Ia dihadapkan pada pilihan: tetap diam demi keselamatan keluarga atau merakit radio gelap demi menyuarakan komando gerilya.\" Bagian ini merepresentasikan...",
+                options: ["Orientasi awal cerita kerajaan", "Komplikasi (Kemunculan konflik batin tokoh)", "Koda berupa ulasan sejarah formal", "Abstraksi fiksi ilmiah masa depan"],
+                correct: 1
+            },
+            {
+                text: "\"Ketika dentum meriam mereda, selembar kertas perjanjian ditandatangani. Pasukan ditarik mundur dari batas kota, menyisakan puing-puing yang kelak menjadi saksi bisu lahirnya kedaulatan.\" Fragmen struktur ini merupakan...",
+                options: ["Orientasi pengenalan nama tokoh", "Komplikasi puncak perselisihan", "Resolusi (Penyelesaian/peleraian situasi)", "Analisis ekstrinsik biografi penulis"],
+                correct: 2
+            },
+            {
+                text: "\"Pasukan Heiho bergerak senyap di antara barikade Kempeitai.\" Penggunaan istilah Heiho dan Kempeitai merepresentasikan unsur...",
+                options: ["Orientasi pengenalan nama tokoh", "Gaya bahasa / Diksi arkais penanda era sejarah pendudukan Jepang", "Resolusi perdamaian multilateral", "Majas metafora kehidupan modern digital"],
+                correct: 1
+            }
+        ];
+        let g3CurrentStage = 0;
+
+
+        // ==================== APPLICATION CORE LOGIC ====================
+        function startApp() {
+            const name = document.getElementById('student-name').value;
+            const sClass = document.getElementById('student-class').value;
+            if(name.trim() !== "" && sClass.trim() !== "") {
+                userData.name = name;
+                userData.class = sClass;
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('user-name').innerText = name;
+                document.getElementById('user-class').innerText = sClass;
+                document.getElementById('display-name').innerText = name;
+                
+                document.getElementById('rekap-nama').innerText = name;
+                document.getElementById('rekap-kelas').innerText = sClass;
+            } else {
+                alert("Mohon masukkan identitas Nama dan Kelas Anda dengan lengkap!");
+            }
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('nav-'+id).classList.add('active');
+            
+            if(id === 'rekap') updateRekapData();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function calculateLiveTotal() {
+            const sum = userData.scores.bab1 + userData.scores.bab2 + userData.scores.bab3;
+            document.getElementById('total-score-display').innerText = `Total Benar: ${sum} / 75`;
+        }
+
+        function updateRekapData() {
+            document.getElementById('skor-bab1').innerText = userData.scores.bab1;
+            document.getElementById('skor-bab2').innerText = userData.scores.bab2;
+            document.getElementById('skor-bab3').innerText = userData.scores.bab3;
+            
+            userData.tasks.bab1 = document.getElementById('tugas-bab1').value;
+            userData.tasks.bab2 = document.getElementById('tugas-bab2').value;
+            userData.tasks.bab3 = document.getElementById('tugas-bab3').value;
+        }
+
+        function sendToWhatsApp() {
+            updateRekapData();
+            const phone = document.getElementById('teacher-phone').value;
+            if(!phone) return alert("Mohon input nomor WhatsApp Bu Lastri tujuan terlebih dahulu!");
+
+            const teksLaporan = `*LAPORAN HASIL BELAJAR DIGITAL*%0A*SMK NEGERI 2 TULUNGAGUNG*%0A%0A*Aplikasi:* Belajar Bahasa Bersama Bu Lastri%0A%0A*IDENTITAS SISWA*%0ANama: ${userData.name}%0AKelas: ${userData.class}%0A%0A*NILAI KUIS HOTS (TOTAL 75 SOAL)*%0ABab 1 (Pangan Lokal): ${userData.scores.bab1} / 25 Benar%0ABab 2 (Berita Inovasi): ${userData.scores.bab2} / 25 Benar%0ABab 3 (Cerpen Sejarah): ${userData.scores.bab3} / 25 Benar%0A%0A*JAWABAN TUGAS MANDIRI*%0A%0A*Tugas Bab 1:*%0A${userData.tasks.bab1 || '(Belum diisi)'}%0A%0A*Tugas Bab 2:*%0A${userData.tasks.bab2 || '(Belum diisi)'}%0A%0A*Tugas Bab 3:*%0A${userData.tasks.bab3 || '(Belum diisi)'}`;
+            
+            window.open(`https://api.whatsapp.com/send?phone=62${phone}&text=${teksLaporan}`);
+        }
+
+        // ==================== MAIN INTERACTIVE HOTS QUIZ GENERATOR ====================
+        function renderInteractiveQuiz(bab) {
+            const container = document.getElementById('quiz-'+bab);
+            const dataSoalBab = databaseSoal[bab];
+            
+            dataSoalBab.forEach((soal, i) => {
+                const quizBox = document.createElement('div');
+                quizBox.className = 'quiz-container';
+                quizBox.innerHTML = `<p>${i+1}. ${soal.q}</p>`;
+                
+                const optionWrapper = document.createElement('div');
+                soal.a.forEach((opsi, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = opsi;
+                    
+                    btn.onclick = function() {
+                        const siblingBtns = optionWrapper.querySelectorAll('.option-btn');
+                        siblingBtns.forEach(b => b.style.pointerEvents = 'none');
+                        
+                        const feedbackDiv = quizBox.querySelector('.feedback');
+                        if(idx === soal.c) {
+                            btn.style.background = 'var(--success)';
+                            btn.style.color = 'white';
+                            btn.style.borderColor = 'var(--success)';
+                            userData.scores[bab]++;
+                            feedbackDiv.innerText = "🎉 Benar!";
+                            feedbackDiv.style.color = 'var(--success)';
+                        } else {
+                            btn.style.background = 'var(--danger)';
+                            btn.style.color = 'white';
+                            btn.style.borderColor = 'var(--danger)';
+                            feedbackDiv.innerText = `❌ Kurang Tepat. (Kunci Opsi ke-${soal.c + 1})`;
+                            feedbackDiv.style.color = 'var(--danger)';
+                        }
+                        feedbackDiv.style.display = 'block';
+                        calculateLiveTotal();
+                    };
+                    optionWrapper.appendChild(btn);
+                });
+                
+                const feedbackBlock = document.createElement('div');
+                feedbackBlock.className = 'feedback';
+                
+                quizBox.appendChild(optionWrapper);
+                quizBox.appendChild(feedbackBlock);
+                container.appendChild(quizBox);
+            });
+        }
+
+        // ==================== MINI GAME 1 ENGINE ====================
+        function loadGame1Question() {
+            if(g1CurrentIndex < game1Questions.length) {
+                document.getElementById('g1-q-count').innerText = `Soal ${g1CurrentIndex + 1} / ${game1Questions.length}`;
+                document.getElementById('g1-score').innerText = `Skor: ${g1Score}`;
+                document.getElementById('g1-progress-bar').style.width = `${((g1CurrentIndex)/game1Questions.length)*100}%`;
+                document.getElementById('g1-statement').innerText = game1Questions[g1CurrentIndex].text;
+                document.getElementById('g1-feedback').style.display = 'none';
+            } else {
+                showGame1Result();
+            }
+        }
+
+        function checkGame1Answer(playerChoseFact) {
+            const currentQ = game1Questions[g1CurrentIndex];
+            const feedbackEl = document.getElementById('g1-feedback');
+            feedbackEl.style.display = 'block';
+            
+            if(playerChoseFact === currentQ.isFact) {
+                g1Score += 10;
+                feedbackEl.innerText = "🎉 Jawaban Benar! Analisis Anda Tepat.";
+                feedbackEl.style.background = "#dcfce7";
+                feedbackEl.style.color = "var(--success)";
+            } else {
+                feedbackEl.innerText = `❌ Salah. Kalimat tersebut adalah ${currentQ.isFact ? 'Fakta' : 'Opini'}.`;
+                feedbackEl.style.background = "#fee2e2";
+                feedbackEl.style.color = "var(--danger)";
+            }
+            
+            g1CurrentIndex++;
+            setTimeout(loadGame1Question, 1500);
+        }
+
+        function showGame1Result() {
+            document.getElementById('g1-screen').style.display = 'none';
+            document.getElementById('g1-result').style.display = 'block';
+            document.getElementById('g1-progress-bar').style.width = '100%';
+            document.getElementById('g1-final-score').innerText = g1Score;
+            
+            let evalTxt = "";
+            if(g1Score === 100) evalTxt = "Luar biasa! Nalar kritismu sangat tajam. Kamu siap menghadapi serbuan informasi di dunia digital dan industri!";
+            else if(g1Score >= 60) evalTxt = "Bagus! Kamu sudah mampu membedakan fakta data dengan asumsi. Sedikit latihan lagi agar makin teliti.";
+            else evalTxt = "Perlu belajar lagi. Ingat, fakta selalu didukung oleh data riil/angka, sedangkan opini cenderung berupa penilaian sepihak.";
+            document.getElementById('g1-evaluation-text').innerText = evalTxt;
+        }
+
+        function restartGame1() {
+            g1CurrentIndex = 0;
+            g1Score = 0;
+            document.getElementById('g1-screen').style.display = 'block';
+            document.getElementById('g1-result').style.display = 'none';
+            loadGame1Question();
+        }
+
+        // ==================== MINI GAME 2 ENGINE ====================
+        function loadGame2Case() {
+            if(g2CurrentStep < game2Cases.length) {
+                const currentCase = game2Cases[g2CurrentStep];
+                document.getElementById('g2-step-text').innerText = `Kasus: ${g2CurrentStep + 1} / ${game2Cases.length}`;
+                document.getElementById('g2-headline-text').innerText = currentCase.headline;
+                document.getElementById('g2-clue-question').innerText = currentCase.clue;
+                
+                const grid = document.getElementById('g2-grid');
+                grid.innerHTML = '';
+                document.getElementById('g2-feedback').style.display = 'none';
+                
+                currentCase.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'game2-card';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkGame2Answer(idx, btn);
+                    grid.appendChild(btn);
+                });
+            } else {
+                document.getElementById('g2-active-game').style.display = 'none';
+                document.getElementById('g2-victory-layout').style.display = 'block';
+                document.getElementById('game2-box').style.borderColor = "var(--neon-green)";
+            }
+        }
+
+        function checkGame2Answer(selectedIdx, clickedBtn) {
+            const currentCase = game2Cases[g2CurrentStep];
+            const feedback = document.getElementById('g2-feedback');
+            const allCards = document.querySelectorAll('.game2-card');
+            
+            allCards.forEach(c => c.disabled = true);
+            feedback.style.display = 'block';
+            
+            if(selectedIdx === currentCase.correct) {
+                clickedBtn.style.borderColor = 'var(--neon-green)';
+                clickedBtn.style.background = 'rgba(57, 255, 20, 0.1)';
+                feedback.innerText = "✓ DEKODING BERHASIL: Unsur Data Akurat!";
+                feedback.style.color = 'var(--neon-green)';
+                feedback.style.background = 'rgba(57, 255, 20, 0.05)';
+                
+                g2CurrentStep++;
+                setTimeout(loadGame2Case, 1500);
+            } else {
+                clickedBtn.style.borderColor = 'var(--neon-red)';
+                clickedBtn.style.background = 'rgba(255, 56, 56, 0.1)';
+                feedback.innerText = "X ERROR: Penempatan Komponen Unsur Berita Salah. Coba lagi!";
+                feedback.style.color = 'var(--neon-red)';
+                feedback.style.background = 'rgba(255, 56, 56, 0.05)';
+                
+                setTimeout(() => {
+                    feedback.style.display = 'none';
+                    allCards.forEach(c => c.disabled = false);
+                    clickedBtn.style.borderColor = '#445';
+                    clickedBtn.style.background = '#222538';
+                }, 1500);
+            }
+        }
+
+        function restartGame2() {
+            g2CurrentStep = 0;
+            document.getElementById('g2-active-game').style.display = 'block';
+            document.getElementById('g2-victory-layout').style.display = 'none';
+            document.getElementById('game2-box').style.borderColor = "var(--neon-blue)";
+            loadGame2Case();
+        }
+
+        // ==================== MINI GAME 3 ENGINE ====================
+        function loadGame3Stage() {
+            if(g3CurrentStage < game3Stages.length) {
+                const stage = game3Stages[g3CurrentStage];
+                document.getElementById('g3-stage-indicator').innerText = `GERBANG ${g3CurrentStage + 1} / ${game3Stages.length}`;
+                document.getElementById('g3-narrative').innerText = stage.text;
+                document.getElementById('game3-wrapper').style.background = "var(--bg-locked)";
+                document.getElementById('game3-card').style.borderColor = "#334155";
+                
+                const panel = document.getElementById('g3-options-panel');
+                panel.innerHTML = '';
+                document.getElementById('g3-feedback').style.display = 'none';
+                
+                stage.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'game3-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkGame3Answer(idx, btn);
+                    panel.appendChild(btn);
+                });
+            } else {
+                document.getElementById('g3-game-live').style.display = 'none';
+                document.getElementById('g3-game-over').style.display = 'block';
+                document.getElementById('game3-wrapper').style.background = "var(--bg-unlocked)";
+                document.getElementById('game3-card').style.borderColor = "var(--neon-correct)";
+            }
+        }
+
+        function checkGame3Answer(selectedIdx, clickedBtn) {
+            const stage = game3Stages[g3CurrentStage];
+            const feedback = document.getElementById('g3-feedback');
+            const btns = document.querySelectorAll('.game3-btn');
+            
+            btns.forEach(b => b.disabled = true);
+            feedback.style.display = 'block';
+            
+            if(selectedIdx === stage.correct) {
+                clickedBtn.style.background = '#14532d';
+                clickedBtn.style.borderColor = 'var(--neon-correct)';
+                feedback.className = "game3-feedback";
+                feedback.style.background = 'rgba(46, 204, 113, 0.1)';
+                feedback.style.color = 'var(--neon-correct)';
+                feedback.innerText = "KODE BENAR! Gerbang elektromagnetik terbuka. Melaju ke sektor arsip berikutnya...";
+                
+                document.getElementById('game3-wrapper').style.background = "var(--bg-unlocked)";
+                document.getElementById('game3-card').style.borderColor = "var(--neon-correct)";
+                
+                g3CurrentStage++;
+                setTimeout(loadGame3Stage, 1800);
+            } else {
+                clickedBtn.style.background = '#7f1d1d';
+                clickedBtn.style.borderColor = 'var(--neon-wrong)';
+                feedback.className = "game3-feedback";
+                feedback.style.background = 'rgba(231, 76, 60, 0.1)';
+                feedback.style.color = 'var(--neon-wrong)';
+                feedback.innerText = "KODE SALAH! Tekanan gas pintu meningkat. Analisis kembali komponen sastranya!";
+                
+                document.getElementById('game3-card').style.borderColor = "var(--neon-wrong)";
+                
+                setTimeout(() => {
+                    feedback.style.display = 'none';
+                    document.getElementById('game3-card').style.borderColor = "#334155";
+                    btns.forEach(b => b.disabled = false);
+                    clickedBtn.style.background = '#334155';
+                    clickedBtn.style.borderColor = '#475569';
+                }, 1500);
+            }
+        }
+
+        function restartGame3() {
+            g3CurrentStage = 0;
+            document.getElementById('g3-game-live').style.display = 'block';
+            document.getElementById('g3-game-over').style.display = 'none';
+            loadGame3Stage();
+        }
+
+        // ==================== APPLICATION INITIALIZATION ====================
+        window.onload = () => {
+            // Load HOTS Quiz
+            renderInteractiveQuiz('bab1');
+            renderInteractiveQuiz('bab2');
+            renderInteractiveQuiz('bab3');
+            
+            // Load Mini Games
+            loadGame1Question();
+            loadGame2Case();
+            loadGame3Stage();
+        };
+    </script>
+</body>
+</html>
